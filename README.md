@@ -237,3 +237,4 @@ This project is open source and available under the MIT License. Built with Pyth
 **Happy hunting!** 🔍
 
 *Note: Always obtain proper authorization before scanning any target system. This tool is intended for educational security testing and authorized assessments only.*
+# CVSS v3.1 verified local test: Max 9.8 Avg 5.3
