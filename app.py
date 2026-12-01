@@ -180,7 +180,7 @@ def main():
 
 @app.route("/health")
 def health():
-    return {"status": "ok", "service": "vul-scan", "engine": "2.6-cvss"}
+    return {"status": "ok", "service": "vul-scan", "engine": "2.7-cvss"}
 
 
 @app.route("/history")
