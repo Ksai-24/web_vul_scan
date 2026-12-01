@@ -10,7 +10,7 @@ import ipaddress
 from urllib.parse import urlparse
 from fpdf import FPDF
 
-from scanner import RealTimeScanner, score_grade
+from scanner import RealTimeScanner, score_grade, cvss_aggregates
 
 
 def clean_txt(s):
@@ -164,6 +164,10 @@ def main():
                         stats[sev] += 1
                     else:
                         stats["Low"] += 1
+                cvss_avg, cvss_max = cvss_aggregates(results)
+                if cvss_max is not None:
+                    stats["cvss_avg"] = cvss_avg
+                    stats["cvss_max"] = cvss_max
                 score, grade = score_grade(results)
                 scan_id = save_scan(target, results, site_details, stats, score, grade)
 
@@ -176,7 +180,7 @@ def main():
 
 @app.route("/health")
 def health():
-    return {"status": "ok", "service": "vul-scan", "engine": "2.5-extended"}
+    return {"status": "ok", "service": "vul-scan", "engine": "2.6-cvss"}
 
 
 @app.route("/history")
@@ -237,6 +241,8 @@ def export_pdf(scan_id):
     pdf.set_font("Helvetica", size=11)
     stats = scan['stats']
     pdf.cell(0, 7, txt=clean_txt(f"Critical: {stats['Critical']}  |  High: {stats['High']}  |  Medium: {stats['Medium']}  |  Low: {stats['Low']}"), ln=True)
+    if stats.get("cvss_max") is not None:
+        pdf.cell(0, 7, txt=clean_txt(f"CVSS v3.1: Max {stats['cvss_max']}  |  Avg {stats['cvss_avg']}"), ln=True)
     pdf.ln(8)
 
     # Findings
@@ -246,11 +252,14 @@ def export_pdf(scan_id):
 
     for idx, f in enumerate(scan['results']):
         sev = f['severity'].upper()
+        cvss_str = f" | CVSS: {f['cvss_score']}" if f.get('cvss_score') is not None else ""
         pdf.set_font("Helvetica", style='B', size=11)
-        for line in textwrap.wrap(f"Finding #{idx+1}: {f['vulnerability']} [{sev}]", width=85):
+        for line in textwrap.wrap(f"Finding #{idx+1}: {f['vulnerability']} [{sev}]{cvss_str}", width=85):
             pdf.cell(0, 7, txt=clean_txt(line), ln=True)
 
         pdf.set_font("Helvetica", size=10)
+        if f.get('cvss_vector'):
+            pdf.cell(0, 5, txt=clean_txt(f"CVSS v3.1 Vector: {f['cvss_vector']}"), ln=True)
         for line in textwrap.wrap(f"Description: {f['description']}", width=90):
             pdf.cell(0, 5, txt=clean_txt(line), ln=True)
 

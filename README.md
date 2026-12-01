@@ -1,4 +1,4 @@
-# Web Application Vulnerability Scanner (Vul Scan v2.5)
+# Web Application Vulnerability Scanner (Vul Scan v2.6)
 
 ## Overview
 The Web Application Vulnerability Scanner is a security tool developed to identify common web vulnerabilities. It serves as an academic project to enhance understanding of web security and provide practical experience in vulnerability detection.
@@ -13,6 +13,7 @@ The Web Application Vulnerability Scanner is a security tool developed to identi
 - **Exposed Directories & Sensitive Files**: Scans `/admin`, `/backup`, `/config`, `/.git/`, `/.env` (content-validated), `/.DS_Store` and `/server-status`, with soft-404 detection so SPA sites don't trigger false positives. Detects enabled directory listing.
 - **Server Version Disclosure & HTTPS Downgrade**: Flags banners leaking exact versions and HTTP sites without a forced HTTPS redirect.
 - **Risk Score & Grade**: Every scan produces a 0-100 risk score and letter grade (A-F).
+- **CVSS v3.1 Scoring**: Every finding carries an official CVSS v3.1 base score computed from its vector string (with the standard First.org roundup algorithm and qualitative severity band: Low/Medium/High/Critical). Reports show per-finding scores, vector strings, and Max/Avg CVSS aggregates.
 - **Concurrent Scanning**: Active checks run in a thread pool, making scans several times faster.
 - **Persistent Scan History**: Scan results are stored in SQLite and survive application restarts.
 - **Report Generation**: Automatic TXT (CLI) and PDF (web) reports with severity levels, remediation advice, and risk score.
